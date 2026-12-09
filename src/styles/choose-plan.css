@@ -545,3 +545,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 560px) {
+  .sidebar-header-area { padding: 20px 18px 14px; }
+  .sidebar-brand-logo { margin-bottom: 16px; }
+  .sidebar-step-meta { margin-bottom: 14px; }
+  .vertical-stepper { flex-direction: row; gap: 8px; margin-top: 14px; overflow-x: auto; }
+  .stepper-item { gap: 6px; white-space: nowrap; }
+  .stepper-label { font-size: 11px; }
+  .stepper-badge { width: 21px; height: 21px; font-size: 11px; }
+  .onboarding-main-panel { padding: 18px 14px; }
+  .main-top-bar { margin-bottom: 10px; }
+  .plans-header-lockup { margin-bottom: 16px; }
+  .plans-main-title { font-size: 25px; }
+  .plans-main-subtitle { font-size: 13px; }
+  .upgrade-anytime-doodle { display: none; }
+  .onboarding-nav-bar { gap: 12px; }
+  .nav-next-step-btn { padding: 11px 16px; }
+}

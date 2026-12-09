@@ -108,60 +108,8 @@
         </a>
       </div>
 
-      <!-- Showcase Grid: Phone on left, QR & Share cards on right -->
+      <!-- QR generation and sharing -->
       <div class="preview-layout-body">
-        
-        <!-- Column 1: Customer Phone Mockup -->
-        <div class="preview-phone-column">
-          <div class="golive-smartphone-frame">
-            <div class="golive-phone-screen">
-              <!-- Header Bar with Avatar, Name, Search -->
-              <div class="golive-phone-header">
-                <div class="golive-phone-profile">
-                  <div class="golive-phone-avatar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111820" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 22V10"></path>
-                      <path d="M12 10C12 5 7 4 7 4c0 0 0 5 5 6"></path>
-                      <path d="M12 14c0-4 4-5 4-5 0 0 0 4-4 5"></path>
-                    </svg>
-                  </div>
-                  <div class="golive-phone-titles">
-                    <h4 class="golive-rest-name" id="golive-rest-name">The Food Club</h4>
-                    <p class="golive-rest-tagline">Good Food. Good Mood.</p>
-                  </div>
-                </div>
-
-                <button type="button" class="golive-phone-search-btn" aria-label="Search menu">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Categories Row -->
-              <div class="golive-chips-scroll">
-                <span class="golive-chip active">All</span>
-                <span class="golive-chip">Starters</span>
-                <span class="golive-chip">Mains</span>
-                <span class="golive-chip">Beverages</span>
-              </div>
-
-              <!-- Dishes List -->
-              <div class="golive-dishes-list" id="golive-dishes-list"></div>
-
-              <!-- Footer -->
-              <div class="golive-phone-footer">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 2v20M6 2v20M6 12h12"></path>
-                </svg>
-                <span>Scan. Explore. Enjoy.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Column 2: Cards Column (QR Card + Share Card + You're All Set) -->
         <div class="preview-actions-column">
           
           <div class="qr-and-share-row">
@@ -190,6 +138,12 @@
                 <div class="qr-image-container" id="qr-image-container">
                   <canvas id="golive-qr-canvas" width="300" height="300" class="qr-code-canvas"></canvas>
                 </div>
+
+                <p class="qr-live-url" id="qr-live-url" aria-live="polite"></p>
+
+                <a class="qr-test-menu-btn" id="btn-test-live-menu" target="_blank" rel="noopener">
+                  Test customer menu ↗
+                </a>
 
                 <!-- Download Button -->
                 <button type="button" class="qr-download-btn" id="btn-download-qr">

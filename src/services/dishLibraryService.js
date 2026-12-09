@@ -5,6 +5,8 @@
 // ============================================================
 
 import { ALL_TRAINED_DISHES, TRAINED_CATEGORIES } from '../data/trainedDishes.js';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from './firebase.js';
 
 const STORAGE_KEY_MENU = 'menzo_restaurant_menu_items';
 
@@ -182,5 +184,39 @@ export function saveRestaurantMenuItems(restaurantId = 'default', items = []) {
     window.dispatchEvent(new CustomEvent('menzo_menu_updated', { detail: { restaurantId, items } }));
   } catch (e) {
     console.error('[DishLibrary] Error saving menu items:', e);
+  }
+}
+
+// Public menu publishing lets a QR scan on another phone retrieve the same
+// menu; localStorage alone is confined to the owner’s browser.
+function publicMenuDocId(restaurantName) {
+  return encodeURIComponent(String(restaurantName || 'default'));
+}
+
+export async function publishRestaurantMenu(restaurantName, items = []) {
+  if (!db || !isFirebaseConfigured()) return false;
+  await setDoc(doc(db, 'publicMenus', publicMenuDocId(restaurantName)), {
+    restaurantName,
+    items,
+    updatedAt: serverTimestamp()
+  }, { merge: true });
+  return true;
+}
+
+export async function loadPublishedRestaurantMenu(restaurantName) {
+  if (!db || !isFirebaseConfigured()) return [];
+  try {
+    const timeout = new Promise((_, reject) => {
+      window.setTimeout(() => reject(new Error('Published menu request timed out')), 2500);
+    });
+    const snapshot = await Promise.race([
+      getDoc(doc(db, 'publicMenus', publicMenuDocId(restaurantName))),
+      timeout
+    ]);
+    const items = snapshot.exists() ? snapshot.data().items : [];
+    return Array.isArray(items) ? items : [];
+  } catch (error) {
+    console.warn('[DishLibrary] Could not load published menu:', error);
+    return [];
   }
 }

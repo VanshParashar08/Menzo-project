@@ -1,18 +1,14 @@
 // ============================================================
 // MENZO GET STARTED / AUTHENTICATION LOGIC
-// Real Firebase Authentication: Sign Up, Log In, Google OAuth,
-// Password Reset, Field Validation, and Error Handling.
+// Email/password account creation, login, password reset,
+// field validation, and error handling.
 // ============================================================
 
 import {
   signUpWithEmail,
   signInWithEmail,
-  signInWithGoogle,
-  signInWithGoogleRedirect,
-  checkRedirectResult,
   sendPasswordReset,
-  mapAuthError,
-  getCurrentUser
+  mapAuthError
 } from './services/authService.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -23,8 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const signupForm = document.getElementById('signup-form');
   const submitBtn = document.getElementById('submit-btn');
   const submitBtnText = document.getElementById('submit-btn-text');
-  const googleBtn = document.getElementById('google-auth-btn');
-  const googleBtnText = document.getElementById('google-auth-text');
   const tabSignup = document.getElementById('tab-signup');
   const tabLogin = document.getElementById('tab-login');
   const toggleAuthModeBtn = document.getElementById('toggle-auth-mode-btn');
@@ -110,11 +104,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const redirectParam = urlParams.get('redirect');
     if (redirectParam) return redirectParam;
 
-    const existingPlan = localStorage.getItem('menzo_selected_plan');
-    if (mode === 'login' || existingPlan) {
-      return '/dashboard.html';
-    }
-    return '/choose-plan.html';
+    // The core Menzo journey begins with creating the restaurant's menu.
+    // Keep post-authentication focused: both new and returning owners land
+    // directly in the menu builder instead of an analytics dashboard.
+    return '/setup-menu.html';
   }
 
   // 3. Mode Switcher (Sign Up <-> Log In)
@@ -362,71 +355,4 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 7. Check for pending redirect sign-in results on page load
-  checkRedirectResult().then(user => {
-    if (user) {
-      showAlert(`Signed in as ${user.displayName || user.email}! Redirecting...`, 'success');
-      setTimeout(() => {
-        window.location.href = getPostAuthRedirect(currentMode);
-      }, 450);
-    }
-  }).catch(err => {
-    console.error('[Auth] Redirect result error:', err);
-    showAlert(mapAuthError(err), 'error');
-  });
-
-  // 8. Google One-Click OAuth
-  if (googleBtn) {
-    googleBtn.addEventListener('click', async () => {
-      clearAlert();
-
-      // Ensure proper localhost hostname if opened via 127.0.0.1
-      if (window.location.hostname === '127.0.0.1') {
-        const fixedUrl = window.location.href.replace('127.0.0.1', 'localhost');
-        showAlert(`Google Auth requires localhost. Please open <a href="${fixedUrl}" style="color:#F4512A;font-weight:700;text-decoration:underline;">localhost:5173</a>.`, 'warning');
-        return;
-      }
-
-      googleBtn.disabled = true;
-      if (googleBtnText) googleBtnText.textContent = 'Connecting with Google...';
-
-      try {
-        const user = await signInWithGoogle(5000);
-        showAlert(`Signed in as ${user.displayName || user.email}! Redirecting...`, 'success');
-        setTimeout(() => {
-          window.location.href = getPostAuthRedirect(currentMode);
-        }, 450);
-      } catch (err) {
-        console.error('[Auth] Google error:', err);
-        const errMsg = mapAuthError(err);
-        
-        // Show rich error with instant Full-Page fallback button
-        showAlert(`
-          <div>
-            <div style="margin-bottom: 8px;">${errMsg}</div>
-            <button type="button" id="btn-fallback-redirect-auth" style="background:#111820;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
-              <span>Continue with Full-Page Google Sign-In</span>
-              <span>&rarr;</span>
-            </button>
-          </div>
-        `, 'error');
-
-        document.getElementById('btn-fallback-redirect-auth')?.addEventListener('click', async () => {
-          showAlert('Redirecting to Google...', 'info');
-          await signInWithGoogleRedirect();
-        });
-      } finally {
-        googleBtn.disabled = false;
-        if (googleBtnText) googleBtnText.textContent = 'Continue with Google';
-      }
-    });
-  }
-
-  // Direct redirect button (if present)
-  const googleRedirectBtn = document.getElementById('google-redirect-btn');
-  googleRedirectBtn?.addEventListener('click', async () => {
-    clearAlert();
-    showAlert('Redirecting to Google...', 'info');
-    await signInWithGoogleRedirect();
-  });
 });

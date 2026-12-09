@@ -5,7 +5,7 @@
 
 import { ALL_TRAINED_DISHES } from './data/trainedDishes.js';
 import confetti from 'canvas-confetti';
-import { createMenuItem, saveRestaurantMenuItems, VARIANT_PRESETS } from './services/dishLibraryService.js';
+import { createMenuItem, publishRestaurantMenu, saveRestaurantMenuItems, VARIANT_PRESETS } from './services/dishLibraryService.js';
 import { ImageProvider, FALLBACK_DEFAULT_IMAGE } from './services/imageProvider.js';
 
 // Dishes Catalog — Preloaded with Top 50+ authentic Indian restaurant & café favorites
@@ -256,6 +256,34 @@ if (typeof document !== 'undefined') {
 
     // Save to localStorage
     localStorage.setItem('menzo_selected_dishes', JSON.stringify(Array.from(selectedDishes.values())));
+  }
+
+  function buildMenuItems() {
+    return Array.from(selectedDishes.values()).map(dish => createMenuItem({
+      ...dish,
+      isVegetarian: dish.isVegetarian ?? dish.isVeg
+    }, savedRestName));
+  }
+
+  async function saveAndPublishMenu() {
+    const menuItems = buildMenuItems();
+    saveRestaurantMenuItems(savedRestName, menuItems);
+    // Every QR generation gets a new version token. The public menu still
+    // resolves by restaurant name, while this token makes the QR payload fresh
+    // and prevents a phone from reusing an old cached menu URL.
+    const qrVersion = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    localStorage.setItem(`menzo_menu_qr_version_${savedRestName}`, qrVersion);
+    try {
+      // Do not leave the owner stuck on “Generating QR” if the network is
+      // slow. Publishing still gets a short opportunity to complete first.
+      await Promise.race([
+        publishRestaurantMenu(savedRestName, menuItems),
+        new Promise(resolve => window.setTimeout(resolve, 1200))
+      ]);
+    } catch (error) {
+      console.warn('Menu was saved locally but could not be published yet.', error);
+    }
+    return { menuItems, qrVersion };
   }
 
   // 7. Grid Click Handling (Toggle + Add)
@@ -719,8 +747,7 @@ if (typeof document !== 'undefined') {
     modalAddCustom.style.display = 'none';
 
     // Sync menu items in restaurant storage so live menu gets them
-    const existingMenuItems = Array.from(selectedDishes.values()).map(d => createMenuItem(d, savedRestName));
-    saveRestaurantMenuItems(savedRestName, existingMenuItems);
+    saveAndPublishMenu();
 
     showToast(`Added custom dish "${name}" (₹${price})`);
     renderDishesGrid();
@@ -728,15 +755,18 @@ if (typeof document !== 'undefined') {
   });
 
   // 12. Next: Preview validation & persist
-  btnNextPreview?.addEventListener('click', (e) => {
+  btnNextPreview?.addEventListener('click', async (e) => {
+    e.preventDefault();
     if (selectedDishes.size === 0) {
-      e.preventDefault();
       alert('Please add at least 1 dish to your menu before continuing to preview.');
       return;
     }
-    const menuItems = Array.from(selectedDishes.values()).map(d => createMenuItem(d, savedRestName));
-    saveRestaurantMenuItems(savedRestName, menuItems);
+    btnNextPreview.setAttribute('aria-busy', 'true');
+    btnNextPreview.style.pointerEvents = 'none';
+    btnNextPreview.querySelector('span').textContent = 'Generating QR…';
+    await saveAndPublishMenu();
     localStorage.setItem('menzo_selected_dishes', JSON.stringify(Array.from(selectedDishes.values())));
+    window.location.href = btnNextPreview.href;
   });
 
   // Initial Rendering

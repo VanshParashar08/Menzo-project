@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/src/styles/choose-plan.css" />
   <link rel="stylesheet" href="/src/styles/setup-menu.css" />
 </head>
-<body class="onboarding-page-body">
+<body class="onboarding-page-body simple-menu-workflow">
 
   <div class="onboarding-split-layout">
     
@@ -94,9 +94,9 @@
       <!-- Top Header Row with Title on Left, Profile & Skip on Right -->
       <header class="setup-top-header">
         <div class="setup-title-lockup">
-          <span class="step-meta-badge">Step 3 of 4</span>
-          <h1 class="setup-heading">Set up your menu</h1>
-          <p class="setup-subheading">Choose from 1,000+ authentic dishes, or add your own and set your custom prices.</p>
+          <span class="step-meta-badge">Step 2 of 3</span>
+          <h1 class="setup-heading">Create your restaurant menu</h1>
+          <p class="setup-subheading">Choose dishes, set prices, then generate a QR code for customers.</p>
         </div>
 
         <div class="setup-header-user-actions">
@@ -109,22 +109,14 @@
             </svg>
           </div>
 
-          <!-- Skip for now Button -->
-          <a href="/preview-golive.html" class="skip-for-now-btn" id="btn-skip-for-now">Skip for now</a>
         </div>
       </header>
 
-      <!-- Wide Search Bar -->
       <div class="dishes-search-wrapper">
-        <svg class="search-glass-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+        <svg class="search-glass-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         <input type="text" id="dishes-search-input" placeholder="Search dishes, categories or best sellers..." autocomplete="off" />
         <button type="button" class="search-clear-btn" id="btn-clear-search" aria-label="Clear search" style="display: none;">&times;</button>
       </div>
-
-      <!-- Category Filter Pills Row -->
       <div class="category-pills-row" id="category-pills-row" role="tablist">
         <button type="button" class="category-pill active" data-category="Popular" role="tab" aria-selected="true">Popular</button>
         <button type="button" class="category-pill" data-category="North Indian" role="tab" aria-selected="false">North Indian</button>
@@ -133,46 +125,25 @@
         <button type="button" class="category-pill" data-category="Biryani & Rice" role="tab" aria-selected="false">Biryani &amp; Rice</button>
         <button type="button" class="category-pill" data-category="Indian Street Food" role="tab" aria-selected="false">Street Food</button>
         <button type="button" class="category-pill" data-category="Indo-Chinese" role="tab" aria-selected="false">Indo-Chinese</button>
-        <button type="button" class="category-pill" data-category="Chaats & Snacks" role="tab" aria-selected="false">Chaats &amp; Snacks</button>
         <button type="button" class="category-pill" data-category="Desserts & Mithai" role="tab" aria-selected="false">Desserts</button>
         <button type="button" class="category-pill" data-category="Beverages" role="tab" aria-selected="false">Beverages</button>
       </div>
-
-      <!-- 4-Column Dishes Grid -->
-      <div class="dishes-grid-4col" id="dishes-grid">
-        <!-- Rendered dynamically by setup-menu.js with exact 12 dishes from reference -->
-      </div>
-
-      <!-- Action Cards -->
+      <div class="dishes-grid-4col" id="dishes-grid"></div>
       <div class="dishes-footer-action-cards">
         <button type="button" class="footer-action-card" id="btn-add-custom">
-          <span class="action-icon-box box-coral">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4512A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-          </span>
-          <div class="action-card-text">
-            <h4 class="action-card-title">Add Custom Dish</h4>
-            <p class="action-card-desc">Set your own dish name &amp; custom price</p>
-          </div>
+          <span class="action-icon-box box-coral"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4512A" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+          <div class="action-card-text"><h4 class="action-card-title">Add Custom Dish</h4><p class="action-card-desc">Add your own dish, price and photo</p></div>
         </button>
       </div>
 
       <!-- Bottom Navigation Bar -->
       <footer class="setup-bottom-nav">
-        <a href="/choose-plan.html" class="nav-back-link">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          <span>Back</span>
-        </a>
+        <span class="nav-back-link">Step 2: Menu</span>
 
         <div class="nav-right-cluster">
           <span class="nav-selected-counter" id="nav-selection-summary">0 dishes selected</span>
           <a href="/preview-golive.html" class="nav-next-btn" id="btn-next-preview">
-            <span>Next: Preview</span>
+            <span>Generate QR Code</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>

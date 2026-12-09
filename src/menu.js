@@ -1,9 +1,10 @@
 import { loadRestaurantData } from './data/defaultMenu.js';
+import { getEvaluationDemoMenu } from './data/evaluationDemoMenu.js';
 import { renderCustomerMenu } from './components/renderCustomerMenu.js';
-import { getRestaurantMenuItems } from './services/dishLibraryService.js';
+import { getRestaurantMenuItems, loadPublishedRestaurantMenu } from './services/dishLibraryService.js';
 import { resolveTableParam } from './services/tableService.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const mount = document.getElementById('customer-menu-mount');
   if (!mount) return;
 
@@ -29,17 +30,13 @@ document.addEventListener('DOMContentLoaded', () => {
     restaurant.tableNumber = resolvedTable ? resolvedTable.label : `Table ${rawTableParam}`;
   }
 
-  // Clear any legacy mock dishes from local storage so menu is completely empty
-  try {
-    localStorage.removeItem('menu_qr_restaurant_data');
-    localStorage.removeItem('menzo_selected_dishes');
-    ['default', "Rohan's Café", "The Food Club", "The Burger House", restaurant.name].forEach(name => {
-      localStorage.removeItem(`menzo_restaurant_menu_items_${name}`);
-    });
-  } catch (e) {}
-
-  // 4. All dishes removed from menu - starts completely clean
-  const fullMenuItems = getRestaurantMenuItems(restaurant.name);
+  // 4. Load the restaurant's saved menu. Never clear storage here: this is the
+  // customer-facing page and it must reliably show dishes created in onboarding.
+  const publishedMenuItems = await loadPublishedRestaurantMenu(restaurant.name);
+  const savedMenuItems = getRestaurantMenuItems(restaurant.name);
+  const fullMenuItems = publishedMenuItems.length > 0
+    ? publishedMenuItems
+    : (savedMenuItems.length > 0 ? savedMenuItems : getEvaluationDemoMenu(restaurant.name));
 
   // Group into categories (empty if no dishes added)
   const catMap = {};

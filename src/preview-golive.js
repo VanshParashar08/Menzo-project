@@ -100,7 +100,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ============================================================
   const qrCanvas = document.getElementById('golive-qr-canvas');
   const restaurantSlug = (savedRestName || 'menzo').toLowerCase().replace(/\s+/g, '-');
-  const liveMenuUrl = `${window.location.origin}/menu.html?restaurant=${encodeURIComponent(savedRestName)}`;
+  // Use a configured public/LAN origin for the QR so it can be scanned from a
+  // phone, rather than encoding 127.0.0.1 (which only works on this laptop).
+  const menuOrigin = (
+    import.meta.env.DEV
+      ? (import.meta.env.VITE_PUBLIC_MENU_ORIGIN || window.location.origin)
+      : window.location.origin
+  ).replace(/\/$/, '');
+  const qrVersion = localStorage.getItem(`menzo_menu_qr_version_${savedRestName}`) || 'initial';
+  const liveMenuUrl = `${menuOrigin}/menu.html?restaurant=${encodeURIComponent(savedRestName)}&v=${encodeURIComponent(qrVersion)}`;
+  const qrLiveUrl = document.getElementById('qr-live-url');
+
+  if (qrLiveUrl) {
+    qrLiveUrl.textContent = `Live menu QR • version ${qrVersion}`;
+  }
 
   if (qrCanvas) {
     await generateStyledQRCode(qrCanvas, liveMenuUrl, {

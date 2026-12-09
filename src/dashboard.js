@@ -608,7 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   
                   <!-- Link Copy Pill -->
                   <div style="display: flex; align-items: center; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; padding: 3px 6px; gap: 6px;">
-                    <span style="font-size: 10px; color: #4B5563; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100px;" id="dash-qr-slug-url">menzo.page/rohanscafe</span>
+                    <span style="font-size: 10px; color: #4B5563; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100px;" id="dash-qr-slug-url">menzo.page/${restaurantName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}</span>
                     <button id="btn-copy-dash-qr-link" style="border: none; background: #E5E7EB; border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700; cursor: pointer;">Copy</button>
                   </div>
                 </div>
@@ -730,7 +730,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const slugUrlEl = document.getElementById('dash-qr-slug-url');
     if (slugUrlEl) {
-      slugUrlEl.textContent = selectedTableCode ? `menzo.page/rohanscafe?t=${selectedTableCode}` : `menzo.page/rohanscafe`;
+      const restaurantSlug = restaurantName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      slugUrlEl.textContent = selectedTableCode ? `menzo.page/${restaurantSlug}?t=${selectedTableCode}` : `menzo.page/${restaurantSlug}`;
     }
   }
 

@@ -9,52 +9,45 @@ import { setPlan, PLAN_TIERS } from './services/planService.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   let selectedPlan = PLAN_TIERS.FREE;
-  let hoveredPlan = null;
-  let hasUserSelectedPlan = true;
 
   const planCards = document.querySelectorAll('.onboarding-plan-card');
   const nextBtn = document.getElementById('btn-next-step');
 
   const updateNextButtonText = () => {
     if (!nextBtn) return;
-    nextBtn.innerHTML = `<span>Next: Set up Menu (Free)</span> <span class="btn-arrow">&rarr;</span>`;
+    const label = selectedPlan === PLAN_TIERS.PRO ? 'Next: Set up Menu (Pro)' : 'Next: Set up Menu (Free)';
+    nextBtn.innerHTML = `<span>${label}</span> <span class="btn-arrow">&rarr;</span>`;
   };
 
   const syncCardStyles = () => {
     planCards.forEach(card => {
       const btn = card.querySelector('.plan-action-btn');
       const cardPlan = btn?.dataset.plan;
-      const isFree = cardPlan === PLAN_TIERS.FREE;
+      const isSelected = cardPlan === selectedPlan;
 
-      if (isFree) {
+      if (isSelected) {
         card.classList.add('is-popular', 'is-selected');
         card.setAttribute('aria-checked', 'true');
-        btn?.classList.remove('btn-soft-slate');
-        btn?.classList.add('btn-coral');
       } else {
         card.classList.remove('is-popular', 'is-selected');
         card.setAttribute('aria-checked', 'false');
-        btn?.classList.remove('btn-coral');
-        btn?.classList.add('btn-soft-slate');
       }
     });
   };
 
-  // Card click behavior - only Free is active
+  // Card click behavior
   planCards.forEach(card => {
     card.addEventListener('click', (e) => {
       const btn = card.querySelector('.plan-action-btn');
       const plan = btn?.dataset.plan;
-      if (plan === PLAN_TIERS.PRO || plan === PLAN_TIERS.BUSINESS) {
-        // Disabled Coming Soon tiers
-        return;
-      }
-      selectedPlan = PLAN_TIERS.FREE;
+      if (plan === PLAN_TIERS.BUSINESS) return;
+      selectedPlan = plan === PLAN_TIERS.PRO ? PLAN_TIERS.PRO : PLAN_TIERS.FREE;
       syncCardStyles();
       updateNextButtonText();
 
       if (e.target.closest('.plan-action-btn')) {
-        handlePlanAction(PLAN_TIERS.FREE);
+        if (selectedPlan === PLAN_TIERS.PRO) showRazorpayDemoModal();
+        else handlePlanAction(PLAN_TIERS.FREE);
       }
     });
   });
@@ -64,12 +57,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Next button click
   nextBtn?.addEventListener('click', () => {
-    handlePlanAction(PLAN_TIERS.FREE);
+    if (selectedPlan === PLAN_TIERS.PRO) showRazorpayDemoModal();
+    else handlePlanAction(PLAN_TIERS.FREE);
   });
 
-  function handlePlanAction() {
-    setPlan(PLAN_TIERS.FREE, { isTrial: false });
-    proceedToStep3('Setting up your Free account...');
+  function handlePlanAction(plan = PLAN_TIERS.FREE) {
+    setPlan(plan, { isTrial: false });
+    proceedToStep3(`Setting up your ${plan === PLAN_TIERS.PRO ? 'Pro' : 'Free'} account...`);
   }
 
   function proceedToStep3(message = 'Saving plan...') {
@@ -86,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ============================================================
   // PRO PLAN 14-DAY TRIAL / ACTIVATION MODAL
   // ============================================================
-  function showProTrialModal() {
+  function showRazorpayDemoModal() {
     const existing = document.getElementById('pro-trial-modal-overlay');
     if (existing) existing.remove();
 
@@ -151,12 +145,12 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
 
         <div style="display: inline-block; background: #FFE8E0; color: #F4512A; font-size: 11.5px; font-weight: 800; padding: 3px 12px; border-radius: 999px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">
-          14 Days Free Trial
+          Razorpay Demo Checkout
         </div>
 
         <h3 style="font-size: 22px; font-weight: 800; color: #111820; margin: 0 0 6px;">Activate Menzo Pro</h3>
         <p style="font-size: 13.5px; color: #6B7280; margin: 0 0 20px; line-height: 1.45;">
-          Unlock <strong>Live Table Order Management</strong>, remove all watermarks, and get custom QR codes with your restaurant logo.
+          A safe simulated checkout for your project demo. No money is charged and no payment details are collected.
         </p>
 
         <!-- Feature highlights box -->
@@ -190,11 +184,11 @@ document.addEventListener('DOMContentLoaded', () => {
           margin-bottom: 10px;
           transition: transform 0.15s ease;
         ">
-          Start 14-Day Free Trial (₹0 Today)
+          Pay ₹499 securely — Demo
         </button>
 
         <p style="font-size: 11.5px; color: #9CA3AF; margin: 0;">
-          No credit card required. Cancel anytime. ₹499/mo after trial.
+          <strong>Test mode only.</strong> This activates Pro features locally for the presentation.
         </p>
       </div>
     `;
@@ -218,9 +212,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       } catch (e) {}
 
-      setPlan(PLAN_TIERS.PRO, { isTrial: true });
+      setPlan(PLAN_TIERS.PRO, { isDemoPayment: true, paymentProvider: 'razorpay-demo', amount: 499 });
       overlay.remove();
-      proceedToStep3('Pro Plan Activated! Loading menu builder...');
+      proceedToStep3('Demo payment successful! Activating Pro...');
     });
   }
 

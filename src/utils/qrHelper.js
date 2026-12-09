@@ -223,7 +223,15 @@ export async function generatePrintStandCanvas({ restaurantName = "The Food Club
 /**
  * Build canonical URL for a restaurant or table
  */
-export function buildTableQRUrl(restaurantName = "The Food Club", tableNumber = null, baseUrl = window.location.origin) {
+export function buildTableQRUrl(
+  restaurantName = "The Food Club",
+  tableNumber = null,
+  baseUrl = (
+    import.meta.env.DEV
+      ? (import.meta.env.VITE_PUBLIC_MENU_ORIGIN || window.location.origin)
+      : window.location.origin
+  )
+) {
   const enc = encodeURIComponent(restaurantName);
   if (!tableNumber) return `${baseUrl}/menu.html?restaurant=${enc}`;
   return `${baseUrl}/menu.html?restaurant=${enc}&t=${encodeURIComponent(tableNumber)}`;
